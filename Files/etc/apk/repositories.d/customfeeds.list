@@ -1,0 +1,5 @@
+# 自定义软件源（刻意留空）
+# PassWall2 及其依赖已随固件编译集成，运行时无需第三方 apk 源。
+# 历史上曾在设备上手动添加 sourceforge.net 的 passwall_packages / passwall_luci / passwall2 源，
+# 实际无用（2026-11-28 清理）；保留本空文件只为给出添加位置，请勿在此放第三方源。
+# 如需临时添加，每行写一个 packages.adb URL。
