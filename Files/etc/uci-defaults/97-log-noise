@@ -1,0 +1,25 @@
+#!/bin/sh
+# 由仓库 Files/ 在编译期注入 rootfs 的首次启动配置脚本。
+#
+# 目的：压掉三类日志噪音（2026-12-05 依据 12/04-12/05 持久化日志 1226 行分析）。
+#   1. ttyd：libwebsockets 把 notice 级访问日志（__lws_lc_tag / HTTP / / WS /ws）
+#      打到 stderr，被 procd 收进 syslog 标成 daemon.err。设 debug=1 只留错误。
+#   2. odhcpd：默认 loglevel=4 会刷 `rfc9096: br-lan: piofile updated`（两天 62 条），
+#      降到 3 只记 err/warn，IPv6 PIO 正常更新不再刷屏。
+#   3. uhttpd 的 `sh: write error: Broken pipe`（CGI 输出时客户端断开）来自包自带
+#      init 脚本的 stderr=1 硬编码，不改包脚本（会与 apk 冲突）；该错误无害且偶发，
+#      在此仅作记录，不做处理。
+
+# 1. ttyd debug level
+if [ -f /etc/config/ttyd ] && uci -q get 'ttyd.@ttyd[0]' >/dev/null 2>&1; then
+	uci -q set 'ttyd.@ttyd[0].debug'='1'
+	uci -q commit ttyd
+fi
+
+# 2. odhcpd loglevel（段名是 odhcpd.odhcpd，不是匿名段）
+if uci -q get 'dhcp.odhcpd' >/dev/null 2>&1; then
+	uci -q set 'dhcp.odhcpd.loglevel'='3'
+	uci -q commit dhcp
+fi
+
+exit 0

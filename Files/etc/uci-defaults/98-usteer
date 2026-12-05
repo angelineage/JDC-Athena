@@ -1,0 +1,46 @@
+#!/bin/sh
+# 由仓库 Files/ 在编译期注入 rootfs 的首次启动配置脚本。
+#
+# 目的：把 usteer 的 5G 优先引导参数在刷机/恢复出厂后自动配好。
+# 数值取自 2026-11-24 真机验证、2026-12-05 复查过的配置：
+#   - local_mode=1：单机模式下自己管理本机两个 band
+#   - ssid_list=Air + AirPort：2026-12-05 关键修复——本机 5G SSID 是 AirPort、
+#     2.4G 是 Air（不同名），只写 Air 会导致 usteer 把 5G 踢出管理（local_info
+#     里只剩 phy1-ap0），双频引导完全失效。两个都要列。
+#   - roam_scan_snr=-79：低于 -79dBm 才提示客户端扫描
+#   - roam_trigger_snr=0：不强制踢（保护 IoT，避免弱信号设备被踢下线）
+#   - signal_diff_threshold=8 / band_steering_min_snr=-65 / interval=30000：
+#     2.4G 恢复到 -65dBm 以上时，30s 内引导回 5G，约 4dB 迟滞防乒乓
+#   - aggressiveness=1：被动 BTM 引导，不激进
+
+[ -x /etc/init.d/usteer ] || exit 0
+
+# 包默认配置应已带匿名段；万一没有则补一个（uci 在配置文件不存在时
+# `uci add` 会报 Entry not found，先用 : > 建空文件）。
+if ! uci -q get 'usteer.@usteer[0]' >/dev/null 2>&1; then
+	[ -f /etc/config/usteer ] || : > /etc/config/usteer
+	uci add usteer usteer >/dev/null 2>&1
+fi
+
+uci -q set 'usteer.@usteer[0].local_mode'='1'
+uci -q set 'usteer.@usteer[0].ipv6'='0'
+uci -q set 'usteer.@usteer[0].syslog'='1'
+uci -q set 'usteer.@usteer[0].debug_level'='1'
+uci -q set 'usteer.@usteer[0].aggressiveness'='1'
+uci -q set 'usteer.@usteer[0].roam_scan_snr'='-79'
+uci -q set 'usteer.@usteer[0].roam_trigger_snr'='0'
+uci -q set 'usteer.@usteer[0].signal_diff_threshold'='8'
+uci -q set 'usteer.@usteer[0].band_steering_interval'='30000'
+uci -q set 'usteer.@usteer[0].band_steering_min_snr'='-65'
+uci -q set 'usteer.@usteer[0].assoc_steering'='0'
+uci -q set 'usteer.@usteer[0].probe_steering'='0'
+uci -q set 'usteer.@usteer[0].load_kick_enabled'='0'
+
+# ssid_list 是 list 类型：先清后加，保证两个 SSID 都在（见开头说明）。
+uci -q delete 'usteer.@usteer[0].ssid_list'
+uci -q add_list 'usteer.@usteer[0].ssid_list'='Air'
+uci -q add_list 'usteer.@usteer[0].ssid_list'='AirPort'
+
+uci -q commit usteer
+
+exit 0
