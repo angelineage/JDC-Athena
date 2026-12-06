@@ -1,0 +1,20 @@
+#!/bin/sh /etc/rc.common
+
+# iperf3 测速服务端，监听 TCP/UDP 5201。
+# 编译期已由 CONFIG_PACKAGE_iperf3=y 集成；本脚本只负责开机自启。
+# 2026-12-06 重建：原自启配置刷机丢失，改为随固件 Files/ 固化。
+
+START=95
+STOP=10
+USE_PROCD=1
+
+PROG=/usr/bin/iperf3
+
+start_service() {
+	procd_open_instance iperf3
+	procd_set_param command "$PROG" -s
+	procd_set_param respawn 3600 5 0
+	procd_set_param stdout 0
+	procd_set_param stderr 0
+	procd_close_instance
+}
