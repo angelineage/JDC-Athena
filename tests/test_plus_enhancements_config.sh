@@ -32,6 +32,7 @@ for sym in \
     CONFIG_PACKAGE_zoneinfo-all \
     CONFIG_PACKAGE_conntrack \
     CONFIG_PACKAGE_iw \
+    CONFIG_PACKAGE_xz-utils \
     CONFIG_PACKAGE_luci-app-store \
     CONFIG_PACKAGE_taskd \
     CONFIG_PACKAGE_luci-lib-taskd \

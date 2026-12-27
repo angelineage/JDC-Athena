@@ -55,15 +55,3 @@ if [ -x ./staging_dir/hostpkg/bin/python3 ]; then
 		'import sys, sysconfig; print(sys.executable); print(sys.version); print(sysconfig.get_config_var("CONFIG_ARGS"))' \
 		> "$REPORT_DIR/python-after-build.txt"
 fi
-
-# 诊断：保留包扫描失败日志与关键包元数据存在的证据（logs/ 仅在 Makefile dump 失败时生成）
-if [ -d ./logs ]; then
-	cp -a ./logs "$REPORT_DIR/scan-logs" 2>/dev/null || true
-fi
-{
-	ls -la package/feeds/istore 2>&1 || true
-	ls -la package/feeds/istore/luci-app-store 2>&1 || true
-	grep -n "luci-app-store" tmp/.config-package.in 2>&1 | head -20 || true
-	grep -n -A18 'config PACKAGE_luci-app-store' tmp/.config-package.in 2>&1 | head -60 || true
-	find tmp/.packageinfo -maxdepth 0 -type f -exec stat -c '%s %y' {} \; 2>&1 || true
-} > "$REPORT_DIR/istore-debug.txt" 2>&1 || true
