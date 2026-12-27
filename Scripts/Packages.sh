@@ -70,9 +70,16 @@ if [[ "${WRT_PROFILE^^}" == "PLUS" ]]; then
 	#一代 PassWall 已由 PassWall2 取代，fork 者如需可取消注释，并同步启用 Config/GENERAL_AX6600_PLUS.txt 中对应配置段
 	#UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 	UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
-	# OpenAppFilter（OAF）：2026-12-11 按用户要求移除，不再克隆源码、不编入固件。
-	# 如需恢复：放开下面克隆行 + Config/GENERAL_AX6600_PLUS.txt 的 luci-app-oaf 开关。
-	#UPDATE_PACKAGE "open-app-filter" "destan19/OpenAppFilter" "master" "" "luci-app-appfilter oaf appfilter"
+	# OpenAppFilter（OAF）：DPI 应用识别/上网管控。2026-12-27 恢复集成，跟踪公开仓库 master（7.0.x）。
+	# 必须从源码编译：clone 后 luci-app-oaf（界面）/ appfilter（守护）/ oaf（内核模块）随编译树带入，
+	# kmod-oaf 随本机 6.18 内核源码编译（官方预编译 kmod 只到 6.12）；
+	# 同时删除 feeds 里同名的 luci-app-oaf、luci-app-appfilter、oaf、appfilter，避免同名包双重定义。
+	UPDATE_PACKAGE "open-app-filter" "destan19/OpenAppFilter" "master" "" "luci-app-oaf luci-app-appfilter oaf appfilter"
+	# Bandix 流量监控（后端 bandix + 前端 luci-app-bandix，Rust eBPF，取代 nlbwmon）。
+	# 两仓库的包目录都嵌套一层，克隆到 package/ 后由构建系统递归扫描（与 OpenAppFilter 同理）；
+	# 后端 Makefile 仅下载上游预编译 aarch64 二进制并校验哈希，CI 无需编译 Rust。
+	UPDATE_PACKAGE "openwrt-bandix" "timsaya/openwrt-bandix" "main"
+	UPDATE_PACKAGE "luci-app-bandix" "timsaya/luci-app-bandix" "main"
 	# 分区扩容与网络唤醒：源码仅 PLUS 版拉取，PURE 纯净版不集成
 	UPDATE_PACKAGE "partexp" "sirpdboy/luci-app-partexp" "main"
 	UPDATE_PACKAGE "viking" "ones20250/packages" "main" "" "luci-app-timewol luci-app-wolplus luci-app-wolultra"

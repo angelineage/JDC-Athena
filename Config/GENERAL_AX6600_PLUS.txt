@@ -122,7 +122,33 @@ CONFIG_PACKAGE_luci-theme-argon=y
 CONFIG_PACKAGE_luci-app-cpufreq=y
 CONFIG_PACKAGE_luci-app-aria2=y
 
-# OpenAppFilter（OAF）：2026-12-11 按用户要求移除（判断用处不大），不再编入固件。
-# 如需恢复：放开下面一行 + Scripts/Packages.sh 中的 OpenAppFilter 源码克隆行。
-# 注意官方预编译 kmod-oaf 只到内核 6.12，本机 6.18 必须从源码编译。
-#CONFIG_PACKAGE_luci-app-oaf=y
+# OpenAppFilter（OAF）应用过滤：DPI 应用识别/上网管控（服务 → 应用过滤）。
+# 2026-12-27 按用户要求恢复集成，固定跟踪公开仓库 master（7.0.x，较 HWRT 内置的 6.1.8 更新）。
+# 源码由 Scripts/Packages.sh 在 PLUS 版克隆到 package/OpenAppFilter/：
+#   luci-app-oaf（界面）+ appfilter（守护）+ oaf（内核模块，随本机 6.18 内核源码编译，
+#   官方预编译 kmod 只到 6.12）。默认待命（appfilter.global.enable=0），需在界面手动开启。
+# 硬件流量卸载（PPE/flow_offloading）本仓库保持开启；OAF 的 disable_hnat 选项默认 0，
+# 需要精确拦截时可自行在界面开启（会按上游 hnat.sh 关闭 flow_offloading/fullcone）。
+CONFIG_PACKAGE_luci-app-oaf=y
+
+# iStore 应用商店（linkease/istore，源码 feed 由 CI 在 feeds.conf.default 追加）。
+# 0.2.1 起原生支持 apk；依赖 taskd/luci-lib-taskd/luci-lib-xterm，显式声明防 defconfig 静默丢弃。
+# 注意：商店运行时从 istore.istoreos.com 拉包，纯用户态/纯 LuCI 插件可用；
+# 带内核模块的插件可能与本机 6.18 自编译内核 ABI 不匹配而无法安装。
+CONFIG_PACKAGE_luci-app-store=y
+CONFIG_PACKAGE_taskd=y
+CONFIG_PACKAGE_luci-lib-taskd=y
+CONFIG_PACKAGE_luci-lib-xterm=y
+
+# Bandix 流量监控（timsaya/openwrt-bandix + timsaya/luci-app-bandix，Rust eBPF，取代 nlbwmon）：
+# 按设备实时/天/周/月流量、TCP/UDP 连接数、DNS 查询统计与按设备配额限速。
+# 后端 Makefile 仅下载上游预编译 aarch64 二进制并校验哈希，CI 不编译 Rust；
+# 依赖 zoneinfo-all / conntrack / iw（显式声明）。
+# 注意：上游 README 建议关闭硬件流量卸载与 Turbo ACC 才能完整统计；本仓库以硬件卸载优先，
+# 保持 flow_offloading/flow_offloading_hw 开启，统计可能少算，需要精确数据时请手动关闭。
+CONFIG_PACKAGE_bandix=y
+CONFIG_PACKAGE_luci-app-bandix=y
+CONFIG_PACKAGE_luci-i18n-bandix-zh-cn=y
+CONFIG_PACKAGE_zoneinfo-all=y
+CONFIG_PACKAGE_conntrack=y
+CONFIG_PACKAGE_iw=y

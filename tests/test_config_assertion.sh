@@ -175,13 +175,16 @@ CONFIG_PACKAGE_luci-app-openclash=y
 CONFIG_PACKAGE_luci-app-dockerman=y
 CONFIG_PACKAGE_luci-app-adguardhome=y
 CONFIG_PACKAGE_luci-app-wolultra=y
+CONFIG_PACKAGE_luci-app-store=y
+CONFIG_PACKAGE_luci-app-bandix=y
+CONFIG_PACKAGE_luci-app-oaf=y
 CONFIG_PACKAGE_kmod-usb-printer=y" 0
 
 # 7. 真实构建环境缺失 PPE 驱动检测：在 target 存在时严格拦截驱动缺失
 echo "--- Case: Target tree present but Qualcomm PPE driver missing ---"
 mkdir -p "$TMP_DIR/target"
-printf "CONFIG_PACKAGE_luci-app-passwall2=y\nCONFIG_PACKAGE_luci-app-openclash=y\nCONFIG_PACKAGE_luci-app-dockerman=y\nCONFIG_PACKAGE_luci-app-adguardhome=y\nCONFIG_PACKAGE_luci-app-wolultra=y\nCONFIG_PACKAGE_kmod-usb-printer=y\n" > "$TMP_DIR/.config"
-printf "CONFIG_PACKAGE_luci-app-passwall2=y\nCONFIG_PACKAGE_luci-app-openclash=y\nCONFIG_PACKAGE_luci-app-dockerman=y\nCONFIG_PACKAGE_luci-app-adguardhome=y\nCONFIG_PACKAGE_luci-app-wolultra=y\nCONFIG_PACKAGE_kmod-usb-printer=y\n" > "$TMP_DIR/.config.seed"
+printf "CONFIG_PACKAGE_luci-app-passwall2=y\nCONFIG_PACKAGE_luci-app-openclash=y\nCONFIG_PACKAGE_luci-app-dockerman=y\nCONFIG_PACKAGE_luci-app-adguardhome=y\nCONFIG_PACKAGE_luci-app-wolultra=y\nCONFIG_PACKAGE_luci-app-store=y\nCONFIG_PACKAGE_luci-app-bandix=y\nCONFIG_PACKAGE_luci-app-oaf=y\nCONFIG_PACKAGE_kmod-usb-printer=y\n" > "$TMP_DIR/.config"
+printf "CONFIG_PACKAGE_luci-app-passwall2=y\nCONFIG_PACKAGE_luci-app-openclash=y\nCONFIG_PACKAGE_luci-app-dockerman=y\nCONFIG_PACKAGE_luci-app-adguardhome=y\nCONFIG_PACKAGE_luci-app-wolultra=y\nCONFIG_PACKAGE_luci-app-store=y\nCONFIG_PACKAGE_luci-app-bandix=y\nCONFIG_PACKAGE_luci-app-oaf=y\nCONFIG_PACKAGE_kmod-usb-printer=y\n" > "$TMP_DIR/.config.seed"
 set +e
 "$BASH_BIN" "$TEST_SCRIPT" "$TMP_DIR/.config" "PLUS" > "$TMP_DIR/output.log" 2>&1
 ACTUAL_EXIT=$?

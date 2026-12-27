@@ -45,6 +45,7 @@ TEST_SUITES=(
     "test_ci_defconfig_exit.sh:CI 构建流程 defconfig 退出码阻断回归测试"
     "test_upgrade_and_backup_consistency.sh:保留配置升级与 Docker 备份恢复规范一致性测试"
     "test_docker_upgrade_helper.sh:Docker 备份恢复与升级验证辅助脚本深度沙箱演练"
+    "test_plus_enhancements_config.sh:PLUS 增强模块 (Bandix/iStore/OAF) 配置与断言回归测试"
 )
 
 TOTAL_COUNT=${#TEST_SUITES[@]}

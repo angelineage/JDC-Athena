@@ -1,0 +1,21 @@
+#!/bin/sh
+# 由仓库 Files/ 在编译期注入 rootfs 的首次启动配置脚本。
+#
+# 目的：Bandix 包默认 traffic.enabled='0'（不统计流量），刷机后自动打开，
+# 免得每次刷机都要手工在界面里启用。接口沿用包默认的 br-lan。
+# 只改这两项，连接数统计（connections.enabled）与 DNS 统计（dns.enabled）保持默认关闭，
+# 需要时在界面按需开启。
+# 注意：本仓库以硬件流量卸载（PPE / flow_offloading*）优先，保持开启；
+# Bandix 官方建议关闭硬件卸载与 Turbo ACC 才能完整统计，精确统计请自行关闭。
+# 日常重启不会重复执行（uci-defaults 首次启动执行后自动删除）。
+
+[ -x /etc/init.d/bandix ] || exit 0
+
+uci -q set 'bandix.general.iface'='br-lan'
+uci -q set 'bandix.traffic.enabled'='1'
+uci -q commit bandix
+
+# 默认开机启动（若镜像构建阶段已自动 enable，此处幂等）
+[ -x /etc/init.d/bandix ] && /etc/init.d/bandix enable
+
+exit 0

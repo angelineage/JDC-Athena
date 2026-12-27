@@ -174,10 +174,7 @@ CONFIG_PACKAGE_iwinfo=y
 #老优化，副作用大
 CONFIG_PACKAGE_skb_recycler=n
 
-# 流量统计（nlbwmon）：按 MAC 记录每台设备上/下行流量，对标梅林「流量分析」。
-# 2026-11-21 移除原 collectd + RRD + luci-app-statistics 组合（用户判断用处不大），
-# 改由 nlbwmon 承担客户端流量统计；数据库目录指向持久盘，见设备侧 nlbwmon 配置。
-CONFIG_PACKAGE_nlbwmon=y
-CONFIG_PACKAGE_luci-app-nlbwmon=y
-CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
+# 流量统计：2026-12-27 起改由 PLUS 版 Bandix（Rust eBPF 按设备流量/连接数/DNS 统计）承担，
+# 原 nlbwmon（按 MAC 记录上/下行流量，对标梅林「流量分析」）及对应默认脚本 99-nlbwmon 已移除，
+# 避免两套统计守护重复计费与双份数据库开销。详见 Config/GENERAL_AX6600_PLUS.txt。
 

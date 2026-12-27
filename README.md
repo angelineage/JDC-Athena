@@ -75,6 +75,18 @@ angelineage-athena-26.11.08-10.30.00
 | `Auto-Clean.yml` | 仅 `workflow_dispatch` | 手动清理旧 Release / workflow run（定时已关闭） |
 | `Cache-Clean.yml` | 仅 `workflow_dispatch` | 手动清理 Actions 缓存 |
 
+### PLUS 增强插件（流量统计 / 应用商店 / 上网管控）
+
+PLUS 版在通用插件之外固定集成以下三项，均由 CI 自动拉取源码并编译，无需手工装包：
+
+| 插件 | 来源 | 说明 |
+|---|---|---|
+| Bandix 流量监控 | `timsaya/openwrt-bandix` + `timsaya/luci-app-bandix` | 取代 nlbwmon：按设备实时/天/周/月流量、TCP/UDP 连接数、DNS 查询统计与按设备配额。后端为上游预编译 Rust eBPF 二进制（aarch64），首次启动自动启用 `br-lan` 统计 |
+| iStore 应用商店 | `linkease/istore`（feed） | `luci-app-store 0.2.1` 起原生支持 apk。运行时从 `istore.istoreos.com` 拉包，纯用户态 / LuCI 插件可用；带内核模块的插件可能与本机 6.18 自编译内核 ABI 不匹配 |
+| OpenAppFilter（OAF）7.x | `destan19/OpenAppFilter`（master） | DPI 应用识别 / 上网管控，`luci-app-oaf` + `appfilter` + 内核模块 `oaf` 随 6.18 内核源码编译。默认待命（`appfilter.global.enable=0`），在「服务 → 应用过滤」手动开启 |
+
+> **与硬件卸载的关系**：本固件以 PPE 硬件流量卸载与 SONiC FullCone NAT1 优先，`flow_offloading*` 默认保持开启。Bandix 与 OAF 均依赖软件转发路径计数/识别，开启硬件卸载时统计可能少算、OAF 拦截可能遗漏已卸载连接；需要精确统计或拦截时，请手动关闭 `firewall.@defaults[0].flow_offloading` 与 `flow_offloading_hw`（OAF 亦可在其高级设置中打开 `disable_hnat`，由上游 `hnat.sh` 处理）。
+
 ### 自定义编译
 
 修改 `Config/*.txt` 后，到 Actions 手动 Run `QCA-ALL`；`PACKAGE` 输入可临时追加插件（多个用 `\n` 分隔），`TEST=true` 时只输出配置不编译。
@@ -88,7 +100,7 @@ angelineage-athena-26.11.08-10.30.00
 | `.github/workflows/` | 5 个工作流，发布入口 `QCA-ALL.yml`、核心 `WRT-CORE.yml` |
 | `.github/scripts/` | 构建辅助：QCA8081 补丁、宿主工具穿透、Rust 预编译、构建报告 |
 | `Config/` | `.config` 片段：`GENERAL_AX6600*.txt`（通用 / PLUS 增量）、`IPQ60XX-WIFI-YES.txt`（平台设备） |
-| `Files/` | 编译期注入 rootfs 的默认文件（当前为 `etc/config/fstab`） |
+| `Files/` | 编译期注入 rootfs 的默认文件：`etc/config/fstab`、`etc/uci-defaults/`（日志降噪、usteer、Bandix 默认启用）、`devrate` 等 |
 | `Patches/` | QCA8081 时钟修复补丁与说明 |
 | `Scripts/` | 插件拉取、自定义设置、Docker 备份恢复助手 |
 | `Docs/` | 保留配置升级与 Docker 备份指南、刷机救砖教程 |
