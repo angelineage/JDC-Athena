@@ -64,6 +64,6 @@ fi
 	ls -la package/feeds/istore 2>&1 || true
 	ls -la package/feeds/istore/luci-app-store 2>&1 || true
 	grep -n "luci-app-store" tmp/.config-package.in 2>&1 | head -20 || true
-	awk '/^config PACKAGE_luci-app-store$/{f=1} f{print} f&&/^$/{exit}' tmp/.config-package.in 2>&1 | head -60 || true
+	grep -n -A18 'config PACKAGE_luci-app-store' tmp/.config-package.in 2>&1 | head -60 || true
 	find tmp/.packageinfo -maxdepth 0 -type f -exec stat -c '%s %y' {} \; 2>&1 || true
 } > "$REPORT_DIR/istore-debug.txt" 2>&1 || true
